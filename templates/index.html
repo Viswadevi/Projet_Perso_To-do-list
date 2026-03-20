@@ -1,0 +1,67 @@
+<!DOCTYPE html> 
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>To‑Do List</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">    <link rel="stylesheet" href="/static/style.css">
+    <!-- Lien vers la feuille de style CSS située dans /static -->
+</head>
+
+<body>
+    <h1>Ma To‑Do List du jour</h1>
+
+    <!-- Formulaire pour ajouter une nouvelle tâche -->
+    <form action="/add" method="POST">
+        <!-- Champ texte où l’utilisateur tape la tâche -->
+        <input type="text" name="title" placeholder="Nouvelle tâche..." required>
+        <!-- Sélection de la catégorie -->
+        <select name="category" required>
+            <option value="Travail">Travail</option>
+            <option value="Personnel">Personnel</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Santé">Santé</option>
+        </select>
+        <!-- Bouton pour envoyer le formulaire -->
+        <button type="submit">Ajouter</button>
+    </form>
+
+    <!-- Liste des tâches -->
+    <ul>
+
+        <!-- Boucle Jinja2 : parcourt toutes les tâches envoyées par Flask -->
+        {% for task in tasks %}
+
+            <!-- 
+                <li> représente une tâche.
+                task[2] = colonne "done" (0 ou 1)
+                task[3] = colonne "category"
+                Si done = 1 → ajoute la classe CSS "done"
+            -->
+            <li class="{{ 'done' if task[2] else '' }} category-{{ task[3].lower() }}">
+                <span class="category-badge">{{ task[3] }}</span>
+                <!-- Affiche le titre de la tâche (colonne 1) -->
+                {{ task[1] }}
+
+                <!-- Bouton pour cocher/décocher la tâche -->
+                {% if task[2] %}
+                    <!-- Si terminée, afficher le bouton pour décocher -->
+                    <a href="/undone/{{ task[0] }}" class="btn-action">❌</a>
+                {% else %}
+                    <!-- Si non terminée, afficher le bouton pour cocher -->
+                    <a href="/done/{{ task[0] }}" class="btn-action">✔</a>
+                {% endif %}
+
+                <!-- Lien pour supprimer la tâche -->
+                <a href="/delete/{{ task[0] }}" class="btn-action">🗑</a>
+            </li>
+
+        {% endfor %}
+        <!-- Fin de la boucle Jinja2 -->
+    </ul>
+
+</body>
+
+<script src="/static/script.js"></script>
+
+</html>
